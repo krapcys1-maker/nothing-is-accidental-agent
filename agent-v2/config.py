@@ -241,6 +241,11 @@ EKSPERYMENTY: dict = {
     # wyswietlen po 72 h wobec tla tygodnia >= 1,3 z przedzialem 95% ponad 1, po >= 30 notkach na ramie (ok. 3 tyg.);
     # wykryje ok. +30%. Opis: `docs/ZMIANY_2026-11-16_ANALIZA_PRZYROSTU.md`.
     "forma_trzy_wiersze": {"udzial": 0.5, "od": "2026-11-17", "do": "2026-12-28"},
+    # E26 — OSTRE ZDANIE (29.11.2026, wlasciciel: „ostrzej pisac, byc kontrowersyjnym, miec swoje zdanie"): polowa notek
+    # (takze MYSL; bez promocji i czesci serii) dostaje `stages.OSTRE_ZDANIE`: werdykt w pierwszym zdaniu, strona sporu,
+    # najmocniejszy zarzut w jednej klauzuli, bez asekuracji; fakty bez zmian. Powod: notki drugiego konta maja
+    # 0,87 odpowiedzi na notke, nasze 0,13. Regula z gory: `docs/OSTRE_ZDANIE_E26_2026-11-29.md`.
+    "ostre_zdanie": {"udzial": 0.5, "od": "2026-11-30", "do": "2027-01-10"},
 }
 
 # E12 — dobowe widelki restackow w obu ramionach (srednio 4 i 2). Widelki, nie

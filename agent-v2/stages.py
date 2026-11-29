@@ -3964,6 +3964,19 @@ aphorism. Same voice.
 Return only valid JSON: {{"note": "<the shorter note>"}}"""
 
 
+OSTRE_ZDANIE = """
+
+## For this note only: take a side
+
+This overrides any earlier line that says a contrarian take or a verdict is optional. Pick the reading of these
+facts that a good share of informed readers would dispute, and argue it. Open with your verdict as a plain
+statement in the first sentence: not a question, not "maybe". Give the reason from the facts. Name the strongest
+objection in one short clause and say why it does not change your verdict. No hedging ("may", "arguably", "it
+remains to be seen", "time will tell"). Be hard on the argument and fair to the people: no insults, no private
+motive stated as fact (say "I think they want..." if you mean it), no partisan politics. The facts stay exactly
+as supported; only the judgement is yours."""
+
+
 def skroc_notke(conn: sqlite3.Connection, run_id: int, etap: str, tekst: str, dol: int, gora: int,
                 druga_proba: bool = True) -> str | None:
     """Krotsza wersja notki od tego samego pisarza albo None (gdy nie wyszla krotsza i nie krotsza niz `dol`).
@@ -4592,6 +4605,9 @@ def note(
     # `pytanie_na_koncu`). Ramie „off" dostaje prompt bez zmian.
     if (wariant or {}).get("pytanie"):
         prompt = z_pytaniem_na_koncu(prompt)
+    # E26 — OSTRE ZDANIE (`wariant["ostre"]`, 29.11.2026, wlasciciel: „byc kontrowersyjnym, miec swoje zdanie").
+    if (wariant or {}).get("ostre"):
+        prompt = prompt + OSTRE_ZDANIE
     # E17 — okno juz przestawione wyzej; tu polecenie wprost (`z_krotka_notka`).
     # Poza ramieniem „on" tez wprost, tylko w zwyklym oknie (`z_dlugoscia`, 1.10.2026).
     if (wariant or {}).get("krotka") and note_form not in config.FORMY_DLUGIE:
@@ -6577,6 +6593,7 @@ def notki_dnia(
         _wariant: dict[str, bool] = {}   # E17/E18 — ustawiane przy wyborze pisarza
         _ramie_krotkiej = _ramie_pytania = ""
         _ramie_formy = ""   # E25 — ustawiane przed wywolaniem pisarza
+        _ramie_ostre = ""   # E26 — ustawiane przed wywolaniem pisarza
         # PRZESLANIE ZE SLEDZTWA — przed zwyklym wyborem faktu, jak seria:
         # historia zbadana i przemyslana ma pierwszenstwo przed pojedynczym
         # faktem. Typ notki wyznacza rodzaj przeslania (`sledztwo.TYP_NOTKI`).
@@ -6841,6 +6858,13 @@ def notki_dnia(
             if _ramie_formy == "on":
                 forma = "TRZY_WIERSZE"
                 print("  [notka] E25: forma trzy wiersze", flush=True)
+        # E26 — OSTRE ZDANIE (29.11.2026, `config.EKSPERYMENTY["ostre_zdanie"]`): wlasne losowanie na miejsce notki,
+        # obie galezie i MYSL; bez promocji artykulu i czesci serii (`OSTRE_ZDANIE` w `note`).
+        if typ != "ARTYKUL" and not seria_kontekst:
+            _ramie_ostre = ramie("ostre_zdanie", od + nr)
+            if _ramie_ostre == "on":
+                _wariant = dict(_wariant, ostre=True)
+                print("  [notka] E26: ostre zdanie", flush=True)
         print("  [pisarz] %s (%s)" % (config.MODEL_FOR.get(etap_pisarza, "?"),
                                       etap_pisarza), flush=True)
         wynik = note(conn, run_id, typ, material,
@@ -6868,7 +6892,7 @@ def notki_dnia(
             wynik = note(conn, run_id, typ, material,
                          link=link_artykulu if typ == "ARTYKUL" else None,
                          note_form=forma, etap=etap_pisarza,
-                         seria=seria_kontekst, **_bramki)
+                         seria=seria_kontekst, wariant=_wariant, **_bramki)
         # MiMo NIE NAPISAL NOTKI (E11) — pisze DeepSeek, w tym samym przebiegu.
         # Nowy dostawca bywa niedostepny albo odda zly JSON; fakt z banku nie
         # moze przez to przepasc. Ramie zostaje „on", faktyczny pisarz idzie do
@@ -7005,7 +7029,8 @@ def notki_dnia(
             ("pora_notki", ramie("pora_notki", 0)),
             ("krotka_notka", _ramie_krotkiej),
             ("pytanie_na_koncu", _ramie_pytania),
-            ("forma_trzy_wiersze", _ramie_formy)) if r}
+            ("forma_trzy_wiersze", _ramie_formy),
+            ("ostre_zdanie", _ramie_ostre)) if r}
         # RAMIE LICZONE PRZY PISANIU SERII (E22 `dlugosc_serii`): niesie je wpis kolejki.
         wynik["eksperymenty"].update({k: v for k, v in ((_przes or {}).get("eksperymenty") or {}).items() if v})
         wynik["wersja"] = WERSJA_KODU
