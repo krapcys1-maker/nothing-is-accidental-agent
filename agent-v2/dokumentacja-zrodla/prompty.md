@@ -7,7 +7,7 @@
 
 **Pola wejściowe:** *(brak)*
 
-#### `bank.md` (54 wierszy)
+#### `bank.md` (56 wierszy)
 
 **Pola wejściowe:** `co_zadzialalo`, `kandydaci`, `marka`
 

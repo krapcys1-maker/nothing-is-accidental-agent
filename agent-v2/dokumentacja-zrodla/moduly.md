@@ -56,7 +56,7 @@
 
 ### `stages.py` — wszystkie etapy myślowe; nie dotyka przeglądarki
 
-13208 wierszy, 246 funkcji na poziomie modułu, 0 klas
+13233 wierszy, 246 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -604,7 +604,7 @@
 
 ### `config.py` — wszystkie liczby i decyzje w jednym miejscu (patrz ZAŁĄCZNIK B)
 
-4508 wierszy, 49 funkcji na poziomie modułu, 0 klas
+4513 wierszy, 49 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -790,7 +790,7 @@
 
 ### `sledztwo.py` — śledztwo — wybór największej historii, rdzeń (sedno) i kąty serii z jednej tabeli KATY, uczciwy hak sprawdzany kodem, poziom tematu (liczba notek), bramka nowości i kolejka notek
 
-3880 wierszy, 160 funkcji na poziomie modułu, 0 klas
+3913 wierszy, 161 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -811,8 +811,9 @@
 | `zasieg_historii(h)` | Ilu niezaleznych wydawcow mowi o historii: serwisy (hosty) plus osobne kanaly |
 | `_slowa_tytulu(tytul)` *(wewn.)* | — |
 | `_ten_sam_tytul(a, b)` *(wewn.)* | Ten sam tekst pod dwoma hostami: oba tytuly maja co najmniej 5 znaczacych slow i 80% |
-| `ocena_historii(h, min_serwisow)` | Czy te historie warto badac: dosc niezaleznych zrodel i jeszcze nie badana. |
+| `ocena_historii(h, min_serwisow, min_zasiegu)` | Czy te historie warto badac: dosc niezaleznych zrodel i jeszcze nie badana. |
 | `kategorie_historii(historie, conn, run_id)` | {miejsce: {"kategoria", "zapytanie"}} dla historii — jedno tanie wywolanie. |
+| `_spor(x)` *(wewn.)* | Ocena sporu 0-2 od modelu; wszystko inne (brak, tekst, spoza zakresu) = 1, czyli bez wplywu na wynik. |
 | `ostatnie_kategorie(ile)` | Kategorie ostatnich `ile` sledztw (najnowsze na koncu) — do kary za powtorke. |
 | `dolacz_z_korpusu(h, korpus, klucze)` | Dopisuje do historii naglowki z korpusu (ostatnie `DNI_DOLACZANIA` dni), ktore |
 | `nazwy_wlasne(klucze)` | Tylko wyrozniajace nazwy: z wielka litera albo cyfra, min. 3 znaki, spoza `OGOLNE_KLUCZE`. |

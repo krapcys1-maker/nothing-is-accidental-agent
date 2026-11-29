@@ -22,7 +22,7 @@ def sprawdz(opis, warunek, szczegol=""):
 
 
 print("=== 1. ocena sporu ===")
-sprawdz("wagi: bez sporu w dol, otwarty spor wyraznie w gore", sledztwo.WAGI_SPORU == {0: 0.7, 1: 1.0, 2: 1.6})
+sprawdz("wagi: bez sporu w dol, otwarty spor wyraznie w gore", sledztwo.WAGI_SPORU == {0: 0.6, 1: 1.0, 2: 2.2} and sledztwo.MIN_ZRODEL_SPORU == 2)
 sprawdz("_spor: 0/1/2 i napisy cyfr przechodza", [sledztwo._spor(x) for x in (0, 1, 2, "2")] == [0, 1, 2, 2])
 sprawdz("_spor: brak, smieci i spoza zakresu = 1 (bez wplywu)",
         [sledztwo._spor(x) for x in (None, "duzo", 5, -1, [])] == [1, 1, 1, 1, 1])
@@ -48,6 +48,21 @@ with patch.object(sledztwo, "kategorie_historii", lambda *a, **k: KAT1), \
 sprawdz("KONTRDOWOD: przy rownym sporze wygrywa wieksza historia", wyb1 and wyb1["miejsce"] == 1)
 src = pathlib.Path("agent-v2/sledztwo.py").read_text(encoding="utf-8")
 sprawdz("polecenie kategorii pyta o spor", '"spor": 0 if nobody argues about it' not in src and "\\\"spor\\\": 0 if nobody argues" in src)
+
+print("=== 2b. bramka dla otwartego sporu ===")
+H3 = [{"miejsce": 1, "tytul": "Announcement"}, {"miejsce": 2, "tytul": "Voters fight data centres"}]
+K3 = {1: {"kategoria": "FIRMY_WLADZA", "zapytanie": "", "klucze": [], "spor": 1},
+      2: {"kategoria": "SPOLECZENSTWO", "zapytanie": "", "klucze": [], "spor": 2}}
+_serw = {1: 7, 2: 3}
+with patch.object(sledztwo, "kategorie_historii", lambda *a, **k: K3),         patch.object(sledztwo, "zrodla_historii", lambda h: [{"host": "h%d.com" % i, "url": "https://h%d.com/%d" % (i, h["miejsce"])} for i in range(_serw[h["miejsce"]])]),         patch.object(sledztwo, "zasieg_historii", lambda h: _serw[h["miejsce"]]),         patch.object(sledztwo, "_rekordy", lambda *a, **k: []),         patch.object(sledztwo, "ostatnie_kategorie", lambda *a, **k: []):
+    wyb3, rank3 = sledztwo.wybierz_historie([dict(h) for h in H3])
+sprawdz("spor 2 z 3 serwisami przechodzi bramke i wygrywa z komunikatem z 7", wyb3 and wyb3["miejsce"] == 2,
+        [(r.get("miejsce"), r.get("ok"), r.get("powod"), r.get("wynik")) for r in rank3])
+K4 = {n: dict(v, spor=1) for n, v in K3.items()}
+with patch.object(sledztwo, "kategorie_historii", lambda *a, **k: K4),         patch.object(sledztwo, "zrodla_historii", lambda h: [{"host": "h%d.com" % i, "url": "https://h%d.com/%d" % (i, h["miejsce"])} for i in range(_serw[h["miejsce"]])]),         patch.object(sledztwo, "zasieg_historii", lambda h: _serw[h["miejsce"]]),         patch.object(sledztwo, "_rekordy", lambda *a, **k: []),         patch.object(sledztwo, "ostatnie_kategorie", lambda *a, **k: []):
+    _, rank4 = sledztwo.wybierz_historie([dict(h) for h in H3])
+sprawdz("KONTRDOWOD: bez sporu 3 serwisy odpadaja na progu 4",
+        any(r.get("miejsce") == 2 and not r.get("ok") for r in rank4), rank4)
 
 print("=== 3. bank i E26 ===")
 bank = pathlib.Path("agent-v2/prompts/bank.md").read_text(encoding="utf-8")

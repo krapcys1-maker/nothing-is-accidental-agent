@@ -178,7 +178,12 @@ KARA_ZA_POWTORKE = 0.6
 # mialkie"). Ten sam model, ktory daje kategorie, ocenia „spor" 0-2: 0 = nikt sie nie kloci (komunikat, ciekawostka),
 # 1 = sa rozne zdania, 2 = poinformowani ludzie otwarcie sie kloca, kto ma racje albo czy to dobrze. Wynik razy waga.
 # Powod: notki drugiego konta maja 0,87 odpowiedzi na notke, nasze 0,13; kanal promuje rozmowe.
-WAGI_SPORU = {0: 0.7, 1: 1.0, 2: 1.6}
+# Na sucho 29.11: historie z otwartym sporem (wyborcy przeciw centrom danych, protesty o AI w szkolach, „AI zamienia
+# prace w fuchy") mialy 1-3 serwisy i odpadaly na bramce 4 serwisow, zanim waga cokolwiek zmienila. Dlatego spor 2
+# ma nizszy prog (`MIN_ZRODEL_SPORU`, lekkie sledztwo i tak dobiera fakty samo) i waga 2,2: historia z 3 serwisow
+# i otwartym sporem wygrywa z komunikatem z 7.
+WAGI_SPORU = {0: 0.6, 1: 1.0, 2: 2.2}
+MIN_ZRODEL_SPORU = 2
 # WIELKOSC WAZY WIECEJ NIZ KATEGORIA. Pierwsza wersja (log2(1 + serwisy)) dala w probie
 # 25.10 historie z 4 serwisow (ekonomia, 2,79) przed historia z 10 serwisow
 # (bezpieczenstwo, 2,77): waga kategorii przewazala nad wielkoscia. Przy 0,7 premiera z 6
@@ -572,7 +577,8 @@ def _ten_sam_tytul(a: frozenset, b: frozenset) -> bool:
     return len(a) >= 5 and len(b) >= 5 and len(a & b) / len(a | b) >= 0.8
 
 
-def ocena_historii(h: dict[str, Any], min_serwisow: int | None = None) -> tuple[bool, str]:
+def ocena_historii(h: dict[str, Any], min_serwisow: int | None = None,
+                   min_zasiegu: int | None = None) -> tuple[bool, str]:
     """Czy te historie warto badac: dosc niezaleznych zrodel i jeszcze nie badana.
 
     `min_serwisow` — ile serwisow DO POBRANIA trzeba (domyslnie `MIN_ZRODEL`); premiera
@@ -586,8 +592,9 @@ def ocena_historii(h: dict[str, Any], min_serwisow: int | None = None) -> tuple[
         return False, "tylko %d niezaleznych serwisow (prog %d)" % (len(hosty), prog)
     # Zasieg (bez przedrukow, z kanalami YouTube) tez co najmniej `MIN_ZRODEL` — takze
     # przy zwyklym sledztwie, zeby przedruk nie robil z jednego tekstu dwoch serwisow.
-    if zasieg_historii(h) < MIN_ZRODEL:
-        return False, "zasieg %d wydawcow bez przedrukow (prog %d)" % (zasieg_historii(h), MIN_ZRODEL)
+    prog_zasiegu = MIN_ZRODEL if min_zasiegu is None else min_zasiegu
+    if zasieg_historii(h) < prog_zasiegu:
+        return False, "zasieg %d wydawcow bez przedrukow (prog %d)" % (zasieg_historii(h), prog_zasiegu)
     nasze = {_klucz(z["url"]) for z in zrodla}
     for r in _rekordy(DNI_PAMIECI):
         wspolne = nasze & set(r.get("zrodla") or [])
@@ -742,7 +749,13 @@ def wybierz_historie(historie: list[dict[str, Any]], conn=None, run_id: int | No
             h["dolaczone"] = dolacz_z_korpusu(h, korpus, h["klucze"])
     dobre, ranking = [], []
     for h in historie:
-        ok, powod = ocena_historii(h, MIN_SERWISOW_PREMIERY if h["kategoria"] == "PREMIERA_MODELU" else None)
+        if h["kategoria"] == "PREMIERA_MODELU":
+            ok, powod = ocena_historii(h, MIN_SERWISOW_PREMIERY)
+        elif h.get("spor") == 2:
+            # OTWARTY SPOR (29.11.2026): nizszy prog serwisow i zasiegu, patrz `WAGI_SPORU`.
+            ok, powod = ocena_historii(h, MIN_ZRODEL_SPORU, MIN_ZRODEL_SPORU)
+        else:
+            ok, powod = ocena_historii(h)
         # WIELKOSC = ZASIEG (serwisy i kanaly YouTube), nie same serwisy do pobrania.
         h["serwisy"] = zasieg_historii(h)
         ranking.append({"miejsce": h["miejsce"], "tytul": h.get("tytul"), "ok": ok,

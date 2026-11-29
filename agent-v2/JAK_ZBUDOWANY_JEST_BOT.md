@@ -49,7 +49,7 @@ Ograniczenia postawione przy starcie wersji drugiej:
 
 | ograniczenie | stan faktyczny | ocena |
 |---|---|---|
-| maksimum 10 plików `.py` | **46 plików**, 58 677 wierszy | **PRZEKROCZONE** |
+| maksimum 10 plików `.py` | **46 plików**, 58 740 wierszy | **PRZEKROCZONE** |
 | 4 tabele w bazie | 4: `runs`, `calls`, `articles`, `sources` | dotrzymane |
 | jedna warstwa abstrakcji | jedna: `llm.py` | dotrzymane |
 | brak migracji, brak kolejek | `CREATE TABLE IF NOT EXISTS` + `ALTER TABLE` | dotrzymane |
@@ -113,8 +113,8 @@ przeglądarki, `browser.py` nigdy nie woła modelu.
 > w głównej ścieżce artykułu.
 
 Powód tego rozdziału jest praktyczny: dzięki niemu **cała warstwa myślowa da
-się testować bez przeglądarki i bez pieniędzy**. 236 zestawów
-testów, 7183 sprawdzeń, żaden nie otwiera Chrome i żaden nie
+się testować bez przeglądarki i bez pieniędzy**. 237 zestawów
+testów, 7198 sprawdzeń, żaden nie otwiera Chrome i żaden nie
 woła płatnego modelu.
 
 ### I.4. Trzy zasady, z których wynika reszta
@@ -198,7 +198,7 @@ wiec nie da sie go rozjechac z kodem.
 
 ### `stages.py` — wszystkie etapy myślowe; nie dotyka przeglądarki
 
-13208 wierszy, 246 funkcji na poziomie modułu, 0 klas
+13233 wierszy, 246 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -746,7 +746,7 @@ wiec nie da sie go rozjechac z kodem.
 
 ### `config.py` — wszystkie liczby i decyzje w jednym miejscu (patrz ZAŁĄCZNIK B)
 
-4508 wierszy, 49 funkcji na poziomie modułu, 0 klas
+4513 wierszy, 49 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -932,7 +932,7 @@ wiec nie da sie go rozjechac z kodem.
 
 ### `sledztwo.py` — śledztwo — wybór największej historii, rdzeń (sedno) i kąty serii z jednej tabeli KATY, uczciwy hak sprawdzany kodem, poziom tematu (liczba notek), bramka nowości i kolejka notek
 
-3880 wierszy, 160 funkcji na poziomie modułu, 0 klas
+3913 wierszy, 161 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -953,8 +953,9 @@ wiec nie da sie go rozjechac z kodem.
 | `zasieg_historii(h)` | Ilu niezaleznych wydawcow mowi o historii: serwisy (hosty) plus osobne kanaly |
 | `_slowa_tytulu(tytul)` *(wewn.)* | — |
 | `_ten_sam_tytul(a, b)` *(wewn.)* | Ten sam tekst pod dwoma hostami: oba tytuly maja co najmniej 5 znaczacych slow i 80% |
-| `ocena_historii(h, min_serwisow)` | Czy te historie warto badac: dosc niezaleznych zrodel i jeszcze nie badana. |
+| `ocena_historii(h, min_serwisow, min_zasiegu)` | Czy te historie warto badac: dosc niezaleznych zrodel i jeszcze nie badana. |
 | `kategorie_historii(historie, conn, run_id)` | {miejsce: {"kategoria", "zapytanie"}} dla historii — jedno tanie wywolanie. |
+| `_spor(x)` *(wewn.)* | Ocena sporu 0-2 od modelu; wszystko inne (brak, tekst, spoza zakresu) = 1, czyli bez wplywu na wynik. |
 | `ostatnie_kategorie(ile)` | Kategorie ostatnich `ile` sledztw (najnowsze na koncu) — do kary za powtorke. |
 | `dolacz_z_korpusu(h, korpus, klucze)` | Dopisuje do historii naglowki z korpusu (ostatnie `DNI_DOLACZANIA` dni), ktore |
 | `nazwy_wlasne(klucze)` | Tylko wyrozniajace nazwy: z wielka litera albo cyfra, min. 3 znaki, spoza `OGOLNE_KLUCZE`. |
@@ -9812,7 +9813,7 @@ pokazuje się **niezależnie** od tego ustawienia — u Jonathana widać naraz
 
 #### `prompts/bank.md`
 
-**54 wierszy.** Pola wejsciowe: `co_zadzialalo`, `kandydaci`, `marka`
+**56 wierszy.** Pola wejsciowe: `co_zadzialalo`, `kandydaci`, `marka`
 
 ````markdown
 Rank candidate findings for {marka}, a publication about artificial intelligence. Return an order, never an invented score.
@@ -9822,9 +9823,11 @@ that support a conclusion a smart reader would not reach from the headline:
 what is really going on underneath, who pays or benefits, what this changes
 next. Every such conclusion must be supported by specific evidence; a clever
 but unsupported claim ranks low. Developer and infrastructure internals rank
-lowest unless they change something people use. Freshness matters; neither
-controversy nor a mistaken popular belief is required. Consider benefits as
-fairly as limitations.
+lowest unless they change something people use. Freshness matters. Rank higher
+the findings people argue about — who is right, whether it is good, who should
+pay, who is being fooled — over announcements nobody would dispute; a finding
+that would start an argument in the comments beats an equally strong one that
+would not. Consider benefits as fairly as limitations.
 
 Each candidate carries styk: the part of life its source writes about (praca,
 zdrowie, szkola, pieniadze, prawo, codziennosc, szkody, ludzie), or branza for
