@@ -1,0 +1,35 @@
+# E26 ostre zdanie i sporne tematy (29.11.2026, tylko NIE)
+
+Właściciel 29.11: „ostrzej pisać, wynajdować kontrowersyjne tematy, być kontrowersyjnym, mieć swoje zdanie”, „mają być ostre,
+kontrowersyjne, prowokujące tematy, coś co wzbudzi dyskusję, a nie miałkie”.
+
+Powód w danych: notki drugiego konta mają 0,87 odpowiedzi na notkę, nasze 0,13; kanał Substacka promuje rozmowę.
+Dotąd polecenie głosu mówiło wprost, że „contrarian take” nie jest wymagany, a sędzia banku, że „controversy is not required”.
+
+## Co zmieniono
+
+1. **E26 ostre zdanie** (`config.EKSPERYMENTY["ostre_zdanie"]`, 80% notek, 20% kontrola, 30.11.2026–10.01.2027): notka dostaje
+   `stages.OSTRE_ZDANIE`: werdykt w pierwszym zdaniu, strona, z którą część czytelników się nie zgodzi, najmocniejszy zarzut
+   w jednej klauzuli, bez asekuracji. Granice bez zmian: fakty prawdziwe, bez wyzwisk, bez cudzych motywów podanych jako fakt,
+   bez polityki partyjnej. Bez promocji artykułu i części serii; MYŚL bierze udział.
+2. **Spór w wyborze tematu śledztwa** (`sledztwo.WAGI_SPORU`, `MIN_ZRODEL_SPORU`): ten sam tani model, który daje kategorię,
+   ocenia spór 0–2. Wynik razy 0,6 / 1,0 / 2,2. Historia z otwartym sporem (2) przechodzi bramkę już przy 2 serwisach
+   (zwykle 4), bo na sucho takie historie miały 1–3 serwisy i odpadały, zanim waga coś zmieniła.
+3. **Sędzia banku** (`prompts/bank.md`): wyżej fakty, o które ludzie się kłócą, niż komunikaty, z którymi nikt się nie spiera.
+
+## Próba na sucho (29.11, kopia danych, nic na konto)
+
+4 notki w ramieniu „on”, 4 w „off” (różne fakty). „On” otwierają werdyktem („Meta calls it a hallucination, the convenient
+answer…”, „Texas just showed what voucher money buys: a seat, not a school day.”, „A chatbot is a mirror, not a friend.”).
+Obcy czytelnik: wszystkie 8 biorą stronę, przy wszystkich miałby ochotę odpisać, żadna nie przekracza granic.
+Spór na rankingach 4 ostatnich śledztw: wybrane wtedy tematy miały spór 0–1; historie ze sporem 2 odpadały na progu serwisów.
+
+## Reguła z góry
+
+Miara główna: odpowiedzi pod notką (pole `odpowiedzi` po 72 h), ramię „on” wobec „off”. Pomocnicza: wyświetlenia wobec tła
+tygodnia (`eksperymenty.py --rodzaj notka --pole eksperyment:ostre_zdanie`). Ocena 10.01.2027 albo po 60 notkach w „on”.
+- Zostawić 100%: odpowiedzi „on” co najmniej 2× „off” i wyświetlenia nie niższe niż 0,85× „off”.
+- Wycofać: wyświetlenia „on” z górną granicą przedziału poniżej 1 albo zgłoszenia/wyciszenia konta.
+- Inaczej: bez rozstrzygnięcia, decyzja właściciela.
+Uwaga: przy 20% kontroli (ok. 3 notki tygodniowo) przedział dla „off” będzie szeroki; to świadomy wybór właściciela (ostro jak
+najwięcej), test wykryje dopiero duży efekt.
