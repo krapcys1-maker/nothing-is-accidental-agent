@@ -174,6 +174,11 @@ OPISY_KATEGORII = {
 }
 # Ta sama dziedzina co jedno z dwoch ostatnich sledztw — wynik razy tyle.
 KARA_ZA_POWTORKE = 0.6
+# SPOR (29.11.2026, wlasciciel: „maja byc ostre, kontrowersyjne, prowokujace tematy, cos co wzbudzi dyskusje, a nie
+# mialkie"). Ten sam model, ktory daje kategorie, ocenia „spor" 0-2: 0 = nikt sie nie kloci (komunikat, ciekawostka),
+# 1 = sa rozne zdania, 2 = poinformowani ludzie otwarcie sie kloca, kto ma racje albo czy to dobrze. Wynik razy waga.
+# Powod: notki drugiego konta maja 0,87 odpowiedzi na notke, nasze 0,13; kanal promuje rozmowe.
+WAGI_SPORU = {0: 0.7, 1: 1.0, 2: 1.6}
 # WIELKOSC WAZY WIECEJ NIZ KATEGORIA. Pierwsza wersja (log2(1 + serwisy)) dala w probie
 # 25.10 historie z 4 serwisow (ekonomia, 2,79) przed historia z 10 serwisow
 # (bezpieczenstwo, 2,77): waga kategorii przewazala nad wielkoscia. Przy 0,7 premiera z 6
@@ -613,7 +618,10 @@ def kategorie_historii(historie: list[dict[str, Any]], conn=None,
               "model, company or case name such as \"PHP\", \"NextDC\", \"GPT-6\"); never generic words like "
               "AI, OpenAI, Google, model or data unless they name the story itself.\n"
               "Return {\"historie\": [{\"nr\": <number>, \"kategoria\": \"...\", \"zapytanie\": \"...\", "
-              "\"klucze\": [\"...\"]}]}\n\n"
+              "\"klucze\": [\"...\"], \"spor\": 0}]}\n"
+              "\"spor\": 0 if nobody argues about it (an announcement, a curiosity), 1 if there are different "
+              "views, 2 if informed people openly fight over who is right or whether it is good. Judge the "
+              "story itself, not how it is written.\n\n"
               "Stories:\n%s" % (json.dumps(OPISY_KATEGORII, ensure_ascii=False), "\n".join(wiersze)))
     try:
         import llm
@@ -633,8 +641,18 @@ def kategorie_historii(historie: list[dict[str, Any]], conn=None,
         out[nr] = {"kategoria": kat if kat in WAGI_KATEGORII else "INNE",
                    "zapytanie": " ".join(str(w.get("zapytanie") or "").split())[:60],
                    "klucze": [str(k).strip()[:40] for k in (w.get("klucze") or [])
-                              if isinstance(k, str) and str(k).strip()][:3]}
+                              if isinstance(k, str) and str(k).strip()][:3],
+                   "spor": _spor(w.get("spor"))}
     return out
+
+
+def _spor(x: Any) -> int:
+    """Ocena sporu 0-2 od modelu; wszystko inne (brak, tekst, spoza zakresu) = 1, czyli bez wplywu na wynik."""
+    try:
+        v = int(x)
+    except (TypeError, ValueError):
+        return 1
+    return v if v in WAGI_SPORU else 1
 
 
 def ostatnie_kategorie(ile: int = 2) -> list[str]:
@@ -719,6 +737,7 @@ def wybierz_historie(historie: list[dict[str, Any]], conn=None, run_id: int | No
         h["kategoria"] = k.get("kategoria") or ""
         h["zapytanie"] = k.get("zapytanie") or ""
         h["klucze"] = k.get("klucze") or []
+        h["spor"] = k.get("spor", 1)
         if korpus and h["klucze"]:
             h["dolaczone"] = dolacz_z_korpusu(h, korpus, h["klucze"])
     dobre, ranking = [], []
@@ -740,10 +759,11 @@ def wybierz_historie(historie: list[dict[str, Any]], conn=None, run_id: int | No
         # do +50% wyniku przy 1000 punktach i wiecej.
         h["punkty_hn"] = sum(int(n.get("punkty") or 0) for n in h.get("naglowki") or [])
         premia = 1 + min(PREMIA_ZAINTERESOWANIA, h["punkty_hn"] / 2000)
-        h["wynik_wyboru"] = round(h["serwisy"] ** WYKLADNIK_WIELKOSCI * waga * kara * premia, 3)
+        spor = WAGI_SPORU.get(h.get("spor", 1), 1.0)
+        h["wynik_wyboru"] = round(h["serwisy"] ** WYKLADNIK_WIELKOSCI * waga * kara * premia * spor, 3)
         for r in ranking:
             if r["miejsce"] == h["miejsce"]:
-                r.update(kategoria=h["kategoria"], wynik=h["wynik_wyboru"], kara=kara < 1)
+                r.update(kategoria=h["kategoria"], wynik=h["wynik_wyboru"], kara=kara < 1, spor=h.get("spor", 1))
     dobre.sort(key=lambda h: (-h["wynik_wyboru"], h["miejsce"]))
     return dobre[0], ranking
 

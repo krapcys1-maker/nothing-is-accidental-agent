@@ -5,9 +5,11 @@ that support a conclusion a smart reader would not reach from the headline:
 what is really going on underneath, who pays or benefits, what this changes
 next. Every such conclusion must be supported by specific evidence; a clever
 but unsupported claim ranks low. Developer and infrastructure internals rank
-lowest unless they change something people use. Freshness matters; neither
-controversy nor a mistaken popular belief is required. Consider benefits as
-fairly as limitations.
+lowest unless they change something people use. Freshness matters. Rank higher
+the findings people argue about — who is right, whether it is good, who should
+pay, who is being fooled — over announcements nobody would dispute; a finding
+that would start an argument in the comments beats an equally strong one that
+would not. Consider benefits as fairly as limitations.
 
 Each candidate carries styk: the part of life its source writes about (praca,
 zdrowie, szkola, pieniadze, prawo, codziennosc, szkody, ludzie), or branza for
