@@ -37,7 +37,7 @@ sprawdz("bez MYSL, promocji, czesci serii i form dlugich",
         'if typ not in ("MYSL", "ARTYKUL") and not seria_kontekst and forma not in config.FORMY_DLUGIE:' in _blok)
 sprawdz("ramie ustawia forme przed pisarzem",
         _i < SRC.index("wynik = note(conn, run_id, typ, material,", _i) and 'forma = "TRZY_WIERSZE"' in _blok)
-sprawdz("ramie idzie do dziennika", '("forma_trzy_wiersze", _ramie_formy)) if r}' in SRC)
+sprawdz("ramie idzie do dziennika", '("forma_trzy_wiersze", _ramie_formy),' in SRC)
 sprawdz("ramie zerowane przy kazdej notce", '_ramie_formy = ""   # E25' in SRC)
 _d = "2026-11-20"
 _r = [stages.ramie("forma_trzy_wiersze", i, _d) for i in range(400)]
@@ -55,7 +55,7 @@ sprawdz("tekst z wierszami i jedno zdanie zostaja bez zmian",
 sprawdz("szesc zdan zostaje bez zmian", stages.w_trzy_wiersze("A a. B b. C c. D d. E e. F f.") == "A a. B b. C c. D d. E e. F f.")
 sprawdz("uklad nakladany na gotowy tekst tylko formy TRZY_WIERSZE",
         'if wynik.get("forma") == "TRZY_WIERSZE":' in SRC and '_k["note"] = w_trzy_wiersze(_k["note"])' in SRC
-        and SRC.index('_k["note"] = w_trzy_wiersze(_k["note"])') < SRC.index('("forma_trzy_wiersze", _ramie_formy)) if r}'))
+        and SRC.index('_k["note"] = w_trzy_wiersze(_k["note"])') < SRC.index('("forma_trzy_wiersze", _ramie_formy),'))
 
 print("=== 1b. druga proba skracania ===")
 _odp = iter([" ".join(["w"] * 101), " ".join(["v"] * 66)])
