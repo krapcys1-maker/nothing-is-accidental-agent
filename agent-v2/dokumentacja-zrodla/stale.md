@@ -271,6 +271,7 @@
 | `PAMIEC_CIEN` | `True` | N1 — CIEN PAMIECI (1.11.2026, wlasciciel: bot ma miec pamiec, osobowosc i cele; najpierw CIEN). Dla kazdego komentarza (oba ramiona E23) `pa |
 | `PAMIEC_CIEN_PROFILE` | `(("luzny", 0.08, 1, 3), ("szeroki", 0.05, 0,` | — |
 | `PAMIEC_CIEN_PULA` | `50` | — |
+| `PAMIEC_PROC` | `"off"` | PAMIEC PROCEDURALNA (6.12.2026, wlasciciel) — opcjonalny, PRYWATNY modul w `prywatne/pamiec_proc/` (ignorowany przez git; repo jest publiczn |
 | `REDAKTOR_CIEN` | `True` | R1 — REDAKTOR W CIENIU (1.11.2026): cotygodniowy dziennik decyzji redakcji (`redaktor.py`) z danych `co_dziala`: obserwacje, propozycje, prz |
 | `PERSONA` | `True` | PERSONA „Marit” (2.11.2026; `persona.py`, kanon w `persona/marit_v0.md`). WYLACZONA domyslnie: dopoki flaga jest False, zaden prompt ani tek |
 | `PERSONA_ZYCIE` | `False` | — |

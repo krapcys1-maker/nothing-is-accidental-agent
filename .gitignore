@@ -146,3 +146,9 @@ id_ed25519*
 #
 # ZASADA: agent nie zapisuje NICZEGO poza folderem projektu. Nigdy.
 robocze/
+
+# === Prywatny modul pamieci proceduralnej (NIGDY nie commitowac) ===
+# Repozytorium bota jest PUBLICZNE. Kod w tym katalogu pochodzi z prywatnego
+# projektu badawczego i nie moze trafic na GitHuba. Publiczny bot ma tylko
+# cienki haczyk `agent-v2/pamiec_proc.py`, ktory bez tego katalogu nic nie robi.
+agent-v2/prywatne/

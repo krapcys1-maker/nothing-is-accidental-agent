@@ -56,7 +56,7 @@
 
 ### `stages.py` — wszystkie etapy myślowe; nie dotyka przeglądarki
 
-13233 wierszy, 246 funkcji na poziomie modułu, 0 klas
+13237 wierszy, 246 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -604,7 +604,7 @@
 
 ### `config.py` — wszystkie liczby i decyzje w jednym miejscu (patrz ZAŁĄCZNIK B)
 
-4513 wierszy, 49 funkcji na poziomie modułu, 0 klas
+4522 wierszy, 49 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -1111,6 +1111,24 @@
 | `_dopisz(plik, rec)` *(wewn.)* | — |
 | `cien_komentarza(tekst_celu, klucz_celu, ramie_e23)` | Zapisz rekord cienia dla jednej proby komentarza i go zwroc; None, gdy wylaczone, pominiete albo nieudane. |
 
+### `pamiec_proc.py` — haczyk opcjonalnej pamięci proceduralnej (6.12.2026) — przekazuje wywołania toru artykułu do prywatnego modułu w prywatne/ (ignorowanego przez git); bez modułu albo przy PAMIEC_PROC="off" nic nie robi; tryby off/on/ab, wyłącznik NIE_PAMIEC_PROC=off i plik data/PAMIEC_PROC_STOP; fail-open
+
+147 wierszy, 11 funkcji na poziomie modułu, 0 klas
+
+| funkcja | co robi |
+|---|---|
+| `_log(tekst)` *(wewn.)* | — |
+| `tryb()` | — |
+| `_modul()` *(wewn.)* | — |
+| `aktywny()` | — |
+| `_ramie(run_id)` *(wewn.)* | — |
+| `start(conn, run_id, brief, card, wznowiony_z)` | — |
+| `krok(nazwa, obserwacja)` | — |
+| `punkt(nazwa, dane)` | — |
+| `blok_pisarza(card, glebokosc)` | Blok dopisywany na koncu promptu pisarza. Tryb "off": pusty napis (prompt bez zmian). |
+| `koniec(status, **kw)` | — |
+| `do_wznowienia()` | Przerwany artykul do kontynuacji (zweryfikowana karta, ewentualnie szkic), albo None. |
+
 ### `persona.py` — persona „Marit” (2.11.2026) — kanon zmyślonego życia i głos (persona/marit_v0.md), pas notek z życia (jedna na dobę, zasiewy z oknem dat, zapis dopowiedzeń z proweniencją), bramka na bio (publiczne API profilu, fail-closed), filtr wejścia (pomija pytania o naturę konta i prośby o kontakt) i tani filtr wyjścia na jawne „I am human / not a bot”; wyłączona flagą config.PERSONA
 
 421 wierszy, 20 funkcji na poziomie modułu, 0 klas
@@ -1523,7 +1541,7 @@
 
 ### `artykul_z_puli.py` — artykuł bierze temat z tej samej puli, co notki
 
-3694 wierszy, 72 funkcji na poziomie modułu, 1 klas
+3771 wierszy, 73 funkcji na poziomie modułu, 1 klas
 
 | funkcja | co robi |
 |---|---|
@@ -1598,7 +1616,8 @@
 | `_ramka(powod, brak, katalog)` *(wewn.)* | Ostrzezenie, ktore idzie na POCZATEK `.md`, a nie tylko obok niego. |
 | `_zrodla(card)` *(wewn.)* | Sekcja `## Sources` — bez pytania bazy o nazwy zrodel. |
 | `_ratuj_tekst(run_id, brief, card, draft, etap, exc, raport)` *(wewn.)* | Gotowy tekst na dysk, gdy budzet albo wylacznik przerywa PO pisaniu. |
-| `_napisz_i_zapisz(conn, run_id, brief, card, evidence)` *(wewn.)* | Od bramki „warto pisac" do zapisu i grafiki. |
+| `_napisz_i_zapisz(conn, run_id, brief, card, evidence, wznowienie)` *(wewn.)* | Od bramki „warto pisac" do zapisu i grafiki — w epizodzie pamieci proceduralnej. |
+| `_napisz_i_zapisz_tor(conn, run_id, brief, card, evidence, wznowienie, _stan)` *(wewn.)* | Od bramki „warto pisac" do zapisu i grafiki. |
 
 ### `seria.py` — serie tematyczne — cztery notki o jednym temacie, jedna na dobę; temat wybiera bank, nie plan
 

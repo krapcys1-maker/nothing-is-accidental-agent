@@ -574,6 +574,18 @@ def _przebieg(conn, run_id: int) -> int:
     # bierze najlepsze sledztwo z ostatnich pieciu dni, ktore unosi dluga forme.
     # Bez takiego sledztwa idzie artykul z puli, dokladnie jak dotad. Przy
     # `--do-karty` i `--tylko-temat` (narzedzia puli) kandydata nie ma.
+    # WZNOWIENIE PRZERWANEGO ARTYKULU (pamiec proceduralna, 6.12.2026). Tylko przy wlaczonej
+    # pamieci: przerwany epizod z ZWERYFIKOWANA karta (i ewentualnie szkicem) sprzed najwyzej 3 dni
+    # rusza od pisarza albo od recenzji, zamiast placic drugi raz za research. Przy "off" — nic.
+    if not podglad:
+        import pamiec_proc
+        _wzn = pamiec_proc.do_wznowienia()
+        if _wzn:
+            print("  [pamiec_proc] wznawiam przerwany artykul: %s (epizod %s, %s h temu%s)"
+                  % (str((_wzn.get("brief") or {}).get("title"))[:80], _wzn["episode_id"],
+                     _wzn.get("age_h"), ", ze szkicem" if _wzn.get("draft") else ""), flush=True)
+            return _napisz_i_zapisz(conn, run_id, _wzn["brief"], _wzn["card"], wznowienie=_wzn)
+
     if not podglad:
         kod = _artykul_ze_sledztwa(conn, run_id)
         if kod is not None:
@@ -3312,12 +3324,54 @@ def _ratuj_tekst(run_id, brief, card, draft, etap: str, exc,
           % STATUS_URATOWANY, flush=True)
 
 
-def _napisz_i_zapisz(conn, run_id, brief, card, evidence=None) -> int:
+def _napisz_i_zapisz(conn, run_id, brief, card, evidence=None, wznowienie=None) -> int:
+    """Od bramki „warto pisac" do zapisu i grafiki — w epizodzie pamieci proceduralnej.
+
+    Przy `config.PAMIEC_PROC = "off"` epizod nie powstaje i to jest dokladnie
+    `_napisz_i_zapisz_tor`. Inaczej `pamiec_proc` zapisuje etapy z weryfikacja,
+    punkty kontrolne (karta, szkic) i wynik; wyjatki ida dalej bez zmian.
+    """
+    import pamiec_proc
+    if not pamiec_proc.aktywny() or _zakaz_artykulu(conn, run_id):
+        return _napisz_i_zapisz_tor(conn, run_id, brief, card, evidence, wznowienie=wznowienie)
+    stan: dict = {"etap": "warto_pisac"}
+    pamiec_proc.start(conn, run_id, brief, card,
+                      wznowiony_z=(wznowienie or {}).get("episode_id"))
+
+    def _zamknij(status, blad=None):
+        pamiec_proc.koniec(status, uwagi=stan.get("uwagi"), body=stan.get("body"), dl=stan.get("dl"),
+                           error=blad, failed_stage=stan.get("etap"), title=stan.get("title"),
+                           card=card, glebokosc=stan.get("glebokosc"))
+    try:
+        kod = _napisz_i_zapisz_tor(conn, run_id, brief, card, evidence, wznowienie=wznowienie, _stan=stan)
+    except PRZERYWAJA as exc:
+        _zamknij("interrupted", "%s: %s" % (type(exc).__name__, str(exc)[:300]))
+        raise
+    except Exception as exc:
+        _zamknij("failed", "%s: %s" % (type(exc).__name__, str(exc)[:300]))
+        raise
+    _zamknij("ok" if stan.get("zapisano") else "not_saved")
+    return kod
+
+
+def _napisz_i_zapisz_tor(conn, run_id, brief, card, evidence=None, wznowienie=None,
+                         _stan=None) -> int:
     """Od bramki „warto pisac" do zapisu i grafiki.
 
     Wydzielone, zeby `--z-karty` mogl tu wejsc z zatwierdzona karta bez
-    placenia researchu drugi raz.
+    placenia researchu drugi raz. `wznowienie` (z `pamiec_proc.do_wznowienia`)
+    moze niesc zweryfikowany szkic: wtedy pisarz nie jest wolany drugi raz.
+    `_stan` zbiera to, co epizod pamieci zapisze na koniec (etap, uwagi, tekst).
     """
+    import pamiec_proc
+    stan = _stan if _stan is not None else {}
+    _zegar = [time.monotonic()]
+
+    def _krok(nazwa, obserwacja, nastepny, **kw):
+        teraz = time.monotonic()
+        pamiec_proc.krok(nazwa, obserwacja, czas_s=round(teraz - _zegar[0], 2), **kw)
+        _zegar[0] = teraz
+        stan["etap"] = nastepny
     # OSTATNIA LINIA PRZED PISARZEM (25.10.2026). `_przebieg` odmawia juz na
     # wejsciu, ale pisarz ma kilku wolajacych (`--z-karty`, pula, artykul ze
     # sledztwa) i kolejny moglby o tamtej odmowie zapomniec — a proba na kopii
@@ -3407,6 +3461,7 @@ def _napisz_i_zapisz(conn, run_id, brief, card, evidence=None) -> int:
         # Kasujemy wylacznie ksztalt, ktorego nie da sie policzyc.
         if not isinstance(ocena, dict):
             ocena = {}
+    _krok("warto_pisac", {"werdykt": (ocena or {}).get("werdykt")}, "pisanie")
 
     print()
     print("-- pisanie --", flush=True)
@@ -3417,8 +3472,17 @@ def _napisz_i_zapisz(conn, run_id, brief, card, evidence=None) -> int:
     # srodkowe pasmo (650 slow) nie udaje wiedzy w zadna strone.
     glebokosc = glebokosc_z_oceny(ocena) if ocena else GLEBOKOSC_BEZ_OCENY
     print("   glebokosc: %s" % glebokosc, flush=True)
+    stan["glebokosc"] = glebokosc
+    stan["dl"] = config.dlugosc_dla(glebokosc)
+    _szkic = (wznowienie or {}).get("draft")
     try:
-        draft = stages.write(conn, run_id, card, glebokosc)
+        if isinstance(_szkic, dict) and _szkic.get("body"):
+            # WZNOWIENIE (pamiec proceduralna): szkic przeszedl weryfikacje w przerwanym
+            # epizodzie, wiec za pisanie zaplacono juz raz — nie wolamy pisarza drugi raz.
+            print("   [pamiec_proc] szkic ze wznowionego epizodu — pisarz pominiety", flush=True)
+            draft = dict(_szkic)
+        else:
+            draft = stages.write(conn, run_id, card, glebokosc)
     except PRZERYWAJA:
         # POWTORKA NA OPUSIE NIE MA PRAWA RUSZYC PRZY WYCZERPANYM BUDZECIE.
         # Opus jest DROZSZY od tego, co wlasnie padlo, wiec oslona podwajalaby
@@ -3451,6 +3515,11 @@ def _napisz_i_zapisz(conn, run_id, brief, card, evidence=None) -> int:
     print("   dlugosc: %d slow (cel %d, zakres %d-%d dla %s)"
           % (len(draft["body"].split()), _dl["cel"], _dl["min"], _dl["max"],
              glebokosc), flush=True)
+    stan["title"] = draft.get("title")
+    stan["body"] = draft.get("body")
+    _krok("pisanie", {"tekst.tytul": bool(str(draft.get("title") or "").strip()),
+                      "tekst.slowa": len(str(draft.get("body") or "").split())}, "recenzja", dl=_dl)
+    pamiec_proc.punkt("draft", draft)
 
     print()
     print("-- recenzja --", flush=True)
@@ -3487,6 +3556,8 @@ def _napisz_i_zapisz(conn, run_id, brief, card, evidence=None) -> int:
               % (type(exc).__name__, str(exc)[:120]), flush=True)
         raport = {"sentences": [], "unsupported_facts": [],
                   "summary": "recenzja niedostepna: %s" % type(exc).__name__}
+    _krok("recenzja", {"recenzja.dostepna": not str(raport.get("summary") or "")
+                       .startswith("recenzja niedostepna")}, "forma")
     # Dwa zrodla nieopartych faktow, tak jak w run.py: jawna lista recenzenta
     # ORAZ zdania sklasyfikowane jako FACT z `supported: false`. Recenzent
     # wypelnia raz jedno, raz drugie, i branie tylko jednego gubi polowe.
@@ -3517,6 +3588,7 @@ def _napisz_i_zapisz(conn, run_id, brief, card, evidence=None) -> int:
         print("  [awaria] obserwacja formy padla (%s) — ide dalej"
               % type(exc).__name__, flush=True)
         forma = {}
+    _krok("forma", {"forma.dostepna": bool(forma)}, "bramki")
 
     # BRAMKI JAKOSCI — dokladnie te, co w run.py. Pierwsza wersja tego
     # sterownika ich NIE WOLALA: sprawdzala `hasattr(stages, "uwagi_z_formy")`,
@@ -3595,10 +3667,15 @@ def _napisz_i_zapisz(conn, run_id, brief, card, evidence=None) -> int:
         print("  bank fragmentow: %d zrodel odlozonych na dni bez artykulu"
               % len(card["unused_evidence"]), flush=True)
 
+    stan["etap"] = "zapis"
     sciezka = stages.save(conn, run_id, brief, card, draft, status,
                           blokada or "", notatki)
     print()
     print(">> zapisano: %s" % sciezka, flush=True)
+    stan["uwagi"] = notatki
+    stan["body"] = draft.get("body")
+    stan["zapisano"] = True
+    _krok("zapis", {"zapis.plik": bool(sciezka) and Path(str(sciezka)).exists()}, "grafika")
 
     stages.grafika(conn, run_id, draft, sciezka_artykulu=sciezka)
 

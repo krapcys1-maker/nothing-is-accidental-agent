@@ -49,14 +49,14 @@ Ograniczenia postawione przy starcie wersji drugiej:
 
 | ograniczenie | stan faktyczny | ocena |
 |---|---|---|
-| maksimum 10 plików `.py` | **46 plików**, 58 740 wierszy | **PRZEKROCZONE** |
+| maksimum 10 plików `.py` | **47 plików**, 58 977 wierszy | **PRZEKROCZONE** |
 | 4 tabele w bazie | 4: `runs`, `calls`, `articles`, `sources` | dotrzymane |
 | jedna warstwa abstrakcji | jedna: `llm.py` | dotrzymane |
 | brak migracji, brak kolejek | `CREATE TABLE IF NOT EXISTS` + `ALTER TABLE` | dotrzymane |
 | jedno polecenie uruchamiające | `python agent-v2/run.py` | dotrzymane |
 | pełna autonomia, zero pytań | brak interaktywnych promptów | dotrzymane |
 
-**WADA — 46 plików zamiast dziesięciu.** Najbliższe usunięciu:
+**WADA — 47 plików zamiast dziesięciu.** Najbliższe usunięciu:
 `style.py` (127 wierszy, wołany tylko z `stages.py`) i
 `kopia_subskrybentow.py` (203 wierszy, narzędzie ręczne poza
 przebiegiem). Scalenie któregokolwiek przywraca zgodność z mandatem.
@@ -113,8 +113,8 @@ przeglądarki, `browser.py` nigdy nie woła modelu.
 > w głównej ścieżce artykułu.
 
 Powód tego rozdziału jest praktyczny: dzięki niemu **cała warstwa myślowa da
-się testować bez przeglądarki i bez pieniędzy**. 237 zestawów
-testów, 7198 sprawdzeń, żaden nie otwiera Chrome i żaden nie
+się testować bez przeglądarki i bez pieniędzy**. 238 zestawów
+testów, 7212 sprawdzeń, żaden nie otwiera Chrome i żaden nie
 woła płatnego modelu.
 
 ### I.4. Trzy zasady, z których wynika reszta
@@ -198,7 +198,7 @@ wiec nie da sie go rozjechac z kodem.
 
 ### `stages.py` — wszystkie etapy myślowe; nie dotyka przeglądarki
 
-13233 wierszy, 246 funkcji na poziomie modułu, 0 klas
+13237 wierszy, 246 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -746,7 +746,7 @@ wiec nie da sie go rozjechac z kodem.
 
 ### `config.py` — wszystkie liczby i decyzje w jednym miejscu (patrz ZAŁĄCZNIK B)
 
-4513 wierszy, 49 funkcji na poziomie modułu, 0 klas
+4522 wierszy, 49 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -1253,6 +1253,24 @@ wiec nie da sie go rozjechac z kodem.
 | `_dopisz(plik, rec)` *(wewn.)* | — |
 | `cien_komentarza(tekst_celu, klucz_celu, ramie_e23)` | Zapisz rekord cienia dla jednej proby komentarza i go zwroc; None, gdy wylaczone, pominiete albo nieudane. |
 
+### `pamiec_proc.py` — haczyk opcjonalnej pamięci proceduralnej (6.12.2026) — przekazuje wywołania toru artykułu do prywatnego modułu w prywatne/ (ignorowanego przez git); bez modułu albo przy PAMIEC_PROC="off" nic nie robi; tryby off/on/ab, wyłącznik NIE_PAMIEC_PROC=off i plik data/PAMIEC_PROC_STOP; fail-open
+
+147 wierszy, 11 funkcji na poziomie modułu, 0 klas
+
+| funkcja | co robi |
+|---|---|
+| `_log(tekst)` *(wewn.)* | — |
+| `tryb()` | — |
+| `_modul()` *(wewn.)* | — |
+| `aktywny()` | — |
+| `_ramie(run_id)` *(wewn.)* | — |
+| `start(conn, run_id, brief, card, wznowiony_z)` | — |
+| `krok(nazwa, obserwacja)` | — |
+| `punkt(nazwa, dane)` | — |
+| `blok_pisarza(card, glebokosc)` | Blok dopisywany na koncu promptu pisarza. Tryb "off": pusty napis (prompt bez zmian). |
+| `koniec(status, **kw)` | — |
+| `do_wznowienia()` | Przerwany artykul do kontynuacji (zweryfikowana karta, ewentualnie szkic), albo None. |
+
 ### `persona.py` — persona „Marit” (2.11.2026) — kanon zmyślonego życia i głos (persona/marit_v0.md), pas notek z życia (jedna na dobę, zasiewy z oknem dat, zapis dopowiedzeń z proweniencją), bramka na bio (publiczne API profilu, fail-closed), filtr wejścia (pomija pytania o naturę konta i prośby o kontakt) i tani filtr wyjścia na jawne „I am human / not a bot”; wyłączona flagą config.PERSONA
 
 421 wierszy, 20 funkcji na poziomie modułu, 0 klas
@@ -1665,7 +1683,7 @@ wiec nie da sie go rozjechac z kodem.
 
 ### `artykul_z_puli.py` — artykuł bierze temat z tej samej puli, co notki
 
-3694 wierszy, 72 funkcji na poziomie modułu, 1 klas
+3771 wierszy, 73 funkcji na poziomie modułu, 1 klas
 
 | funkcja | co robi |
 |---|---|
@@ -1740,7 +1758,8 @@ wiec nie da sie go rozjechac z kodem.
 | `_ramka(powod, brak, katalog)` *(wewn.)* | Ostrzezenie, ktore idzie na POCZATEK `.md`, a nie tylko obok niego. |
 | `_zrodla(card)` *(wewn.)* | Sekcja `## Sources` — bez pytania bazy o nazwy zrodel. |
 | `_ratuj_tekst(run_id, brief, card, draft, etap, exc, raport)` *(wewn.)* | Gotowy tekst na dysk, gdy budzet albo wylacznik przerywa PO pisaniu. |
-| `_napisz_i_zapisz(conn, run_id, brief, card, evidence)` *(wewn.)* | Od bramki „warto pisac" do zapisu i grafiki. |
+| `_napisz_i_zapisz(conn, run_id, brief, card, evidence, wznowienie)` *(wewn.)* | Od bramki „warto pisac" do zapisu i grafiki — w epizodzie pamieci proceduralnej. |
+| `_napisz_i_zapisz_tor(conn, run_id, brief, card, evidence, wznowienie, _stan)` *(wewn.)* | Od bramki „warto pisac" do zapisu i grafiki. |
 
 ### `seria.py` — serie tematyczne — cztery notki o jednym temacie, jedna na dobę; temat wybiera bank, nie plan
 
@@ -13844,6 +13863,7 @@ wartosc i komentarz stojacy bezposrednio nad definicja.
 | `PAMIEC_CIEN` | `True` | N1 — CIEN PAMIECI (1.11.2026, wlasciciel: bot ma miec pamiec, osobowosc i cele; najpierw CIEN). Dla kazdego komentarza (oba ramiona E23) `pa |
 | `PAMIEC_CIEN_PROFILE` | `(("luzny", 0.08, 1, 3), ("szeroki", 0.05, 0,` | — |
 | `PAMIEC_CIEN_PULA` | `50` | — |
+| `PAMIEC_PROC` | `"off"` | PAMIEC PROCEDURALNA (6.12.2026, wlasciciel) — opcjonalny, PRYWATNY modul w `prywatne/pamiec_proc/` (ignorowany przez git; repo jest publiczn |
 | `REDAKTOR_CIEN` | `True` | R1 — REDAKTOR W CIENIU (1.11.2026): cotygodniowy dziennik decyzji redakcji (`redaktor.py`) z danych `co_dziala`: obserwacje, propozycje, prz |
 | `PERSONA` | `True` | PERSONA „Marit” (2.11.2026; `persona.py`, kanon w `persona/marit_v0.md`). WYLACZONA domyslnie: dopoki flaga jest False, zaden prompt ani tek |
 | `PERSONA_ZYCIE` | `False` | — |

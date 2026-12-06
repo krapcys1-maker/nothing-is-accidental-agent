@@ -3754,6 +3754,15 @@ PAMIEC_CIEN = True
 PAMIEC_CIEN_PROFILE = (("luzny", 0.08, 1, 3), ("szeroki", 0.05, 0, 5))
 PAMIEC_CIEN_PULA = 50                    # ile kandydatow bierze najluzniejsze zapytanie, zanim je rozdzielimy na profile
 
+# PAMIEC PROCEDURALNA (6.12.2026, wlasciciel) — opcjonalny, PRYWATNY modul w `prywatne/pamiec_proc/` (ignorowany przez
+# git; repo jest publiczne). Publiczny haczyk `pamiec_proc.py` bez tego katalogu nic nie robi. Tryby:
+#   "off" — haczyk nie robi NIC (prompt pisarza i przebieg identyczne jak przed zmiana),
+#   "on"  — epizody, weryfikacja etapow, wznawianie przerwanych artykulow i blok pamieci w prompcie pisarza,
+#   "ab"  — jak "on", ale ramie (blok pelny albo pusty) losowane stale z numeru przebiegu; oba ramiona widza
+#           ten sam naglowek bloku, rozni sie tylko jego zawartosc.
+# Natychmiastowe wylaczenie bez commita: zmienna `NIE_PAMIEC_PROC=off` albo plik `data/PAMIEC_PROC_STOP`.
+PAMIEC_PROC = "off"
+
 # R1 — REDAKTOR W CIENIU (1.11.2026): cotygodniowy dziennik decyzji redakcji (`redaktor.py`) z danych `co_dziala`: obserwacje,
 # propozycje, przewidywania i ich rozliczenie. NIC nie zmienia w tematach, stylu, dlugosci ani w zadnym tekscie (wykonywanie
 # propozycji to R2, po protokole oceny i poza oknem bazowym pamieci). Wylacznik: False.

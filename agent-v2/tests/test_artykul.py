@@ -26,6 +26,9 @@ def sprawdz(nazwa, warunek, szczegol=""):
 
 print("=== 1. KAZDY IMPORT MA POKRYCIE — takze te w srodku funkcji ===")
 wlasne = {p.stem for p in pathlib.Path("agent-v2").glob("*.py")}
+# `prywatne` to opcjonalny LOKALNY pakiet (ignorowany przez git, patrz `pamiec_proc.py`), nie zaleznosc z PyPI:
+# w czystym klonie go nie ma i haczyk sam sie wylacza.
+wlasne.add("prywatne")
 moduly = set()
 for f in pathlib.Path("agent-v2").glob("*.py"):
     for w in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):

@@ -777,6 +777,10 @@ def write(
         card_json=json.dumps(karta_dla_pisarza(card), ensure_ascii=False,
                              indent=2),
     )
+    # PAMIEC PROCEDURALNA (6.12.2026) — przy `config.PAMIEC_PROC = "off"` pusty napis,
+    # wiec prompt jest bajt w bajt taki jak wczesniej. Patrz `pamiec_proc.py`.
+    import pamiec_proc
+    prompt += pamiec_proc.blok_pisarza(card, glebokosc)
     text = llm.call("write", WRITER_SYSTEM, prompt, conn=conn, run_id=run_id)
     draft = llm.parse_json(text)
     if not draft.get("body"):
