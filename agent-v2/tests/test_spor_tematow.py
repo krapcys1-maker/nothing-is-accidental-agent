@@ -22,7 +22,7 @@ def sprawdz(opis, warunek, szczegol=""):
 
 
 print("=== 1. ocena sporu ===")
-sprawdz("wagi: bez sporu w dol, otwarty spor wyraznie w gore", sledztwo.WAGI_SPORU == {0: 0.6, 1: 1.0, 2: 2.2} and sledztwo.MIN_ZRODEL_SPORU == 2)
+sprawdz("wagi: bez sporu w dol, otwarty spor wyraznie w gore", sledztwo.WAGI_SPORU == {0: 0.3, 1: 1.0, 2: 3.0} and sledztwo.MIN_ZRODEL_SPORU == 2)
 sprawdz("_spor: 0/1/2 i napisy cyfr przechodza", [sledztwo._spor(x) for x in (0, 1, 2, "2")] == [0, 1, 2, 2])
 sprawdz("_spor: brak, smieci i spoza zakresu = 1 (bez wplywu)",
         [sledztwo._spor(x) for x in (None, "duzo", 5, -1, [])] == [1, 1, 1, 1, 1])

@@ -7,9 +7,9 @@ Choose the ONE thesis the article should argue. The thesis is OUR view: one sent
 - "unsettled": the U-numbers of the items in the last list ("What our sources did not settle") that concern THIS thesis — open questions, contradictions and doubts about the same matter; leave out every item about other stories.
 - "wrong_if": what would show the thesis wrong, in one sentence.
 - "how_sources_combine": one sentence on what the sources show when put side by side, each attributed by publisher.
-- "title": a working title for the article, plain words, no clickbait.
+- "title": a working title that states the verdict sharply enough to provoke, plain words, never promising what the facts do not show.
 
-Prefer a thesis that connects pieces nobody put together, takes a side, and stays honest about the gap between what is established and what we think. Our working thoughts may be wrong; use them as raw material, not as facts. If no thesis is carried by facts from two different publishers, return an empty thesis — an honest "nothing to argue this week" is better than an article built on one source.
+Prefer the thesis that will start an argument: the boldest claim the facts can carry, one that takes a side against the comfortable reading, connects pieces nobody put together, and still stays honest about the gap between what is established and what we think. A safe, uncontroversial thesis is the wrong choice when a sharper one is supported. Our working thoughts may be wrong; use them as raw material, not as facts. If no thesis is carried by facts from two different publishers, return an empty thesis — an honest "nothing to argue this week" is better than an article built on one source.
 
 Write every field in English. Return only valid JSON:
 

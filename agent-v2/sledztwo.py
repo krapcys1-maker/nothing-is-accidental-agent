@@ -182,7 +182,8 @@ KARA_ZA_POWTORKE = 0.6
 # prace w fuchy") mialy 1-3 serwisy i odpadaly na bramce 4 serwisow, zanim waga cokolwiek zmienila. Dlatego spor 2
 # ma nizszy prog (`MIN_ZRODEL_SPORU`, lekkie sledztwo i tak dobiera fakty samo) i waga 2,2: historia z 3 serwisow
 # i otwartym sporem wygrywa z komunikatem z 7.
-WAGI_SPORU = {0: 0.6, 1: 1.0, 2: 2.2}
+# 6.12.2026 wlasciciel („wszystko na ostro, tematy ostre i prowokacyjne"): mocniej w obie strony, 0,3 / 1,0 / 3,0.
+WAGI_SPORU = {0: 0.3, 1: 1.0, 2: 3.0}
 MIN_ZRODEL_SPORU = 2
 # WIELKOSC WAZY WIECEJ NIZ KATEGORIA. Pierwsza wersja (log2(1 + serwisy)) dala w probie
 # 25.10 historie z 4 serwisow (ekonomia, 2,79) przed historia z 10 serwisow

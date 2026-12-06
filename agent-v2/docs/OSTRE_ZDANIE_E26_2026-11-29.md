@@ -26,6 +26,8 @@ Spór na rankingach 4 ostatnich śledztw: wybrane wtedy tematy miały spór 0–
 
 ## Reguła z góry
 
+Zmiana 6.12.2026 (właściciel: „wszystko na ostro, ton prowokatora, yolo”): udział 100%, bez grupy kontrolnej; nowy wspólny głos prowokatora (`prompts/glos_krotkich.md`), zaczepne komentarze i odpowiedzi, serie jako prowokacja, waga sporu 0,3/1,0/3,0. Reguła niżej dotyczy już tylko danych z 30.11–5.12.
+
 Miara główna: odpowiedzi CZYTELNIKÓW pod notką po 72 h (kolumna `odp.czyt/n` w `eksperymenty.py`), ramię „on” wobec „off”.
 Poprawka 6.12.2026: licznik Substacka wlicza nasze odpowiedzi; każda notka E26 z „2” miała jedną od czytelnika i jedną
 naszą. `eksperymenty.py` odejmuje teraz nasze udane `odpowiedz` z `gdzie: note/c-<numer>`. Stan 6.12 po tym liczeniu:

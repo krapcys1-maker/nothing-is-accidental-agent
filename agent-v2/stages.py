@@ -296,7 +296,7 @@ def pamiec_glosu(prompt: str) -> str:
 Z_PO_LUDZKU = frozenset()  # legacy fragment no longer injected
 Z_GLOSEM_KROTKICH = frozenset({
     "pisarz.md", "notka.md", "komentarz.md", "komentarz_b.md", "odpowiedz.md", "restack.md", "restack_glos.md", "naprawa.md",
-    "seria_lekka.md",
+    "seria_lekka.md", "rozkmina_seria.md",
 })
 
 

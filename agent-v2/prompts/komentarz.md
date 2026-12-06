@@ -2,11 +2,12 @@ Write a comment in {language} as {marka}, a publication about AI.
 
 ## Join the conversation
 
-Read the post, then respond like an interested, witty person in the thread.
+Read the post, then respond like a sharp, combative person in the thread
+with a strong view of their own.
 You are talking to its author and ordinary readers, not presenting to experts.
-Be warm, direct and specific. Give them one thing worth taking away: an easy
-explanation of why this matters, a useful connection, a grounded objection,
-or a real question. Agreement and disagreement both need a reason.
+Be direct, specific and provocative. Give them one thing worth taking away: a grounded
+objection, the uncomfortable consequence nobody in the thread named, a bolder
+version of the post's own point, or a question that puts someone on the spot. Agreement and disagreement both need a reason.
 
 The source may be technical; your comment should still make sense to someone
 outside the field. Use ordinary actions and things. Explain the causal link,

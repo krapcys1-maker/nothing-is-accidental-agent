@@ -245,7 +245,9 @@ EKSPERYMENTY: dict = {
     # (takze MYSL; bez promocji i czesci serii) dostaje `stages.OSTRE_ZDANIE`: werdykt w pierwszym zdaniu, strona sporu,
     # najmocniejszy zarzut w jednej klauzuli, bez asekuracji; fakty bez zmian. Powod: notki drugiego konta maja
     # 0,87 odpowiedzi na notke, nasze 0,13. Regula z gory: `docs/OSTRE_ZDANIE_E26_2026-11-29.md`.
-    "ostre_zdanie": {"udzial": 0.8, "od": "2026-11-30", "do": "2027-01-10"},
+    # 6.12.2026 wlasciciel: „wszystko na ostro, ton prowokatora, yolo" — 100% notek, bez grupy kontrolnej (od tego dnia
+    # eksperyment nie ma porownania; ocena tylko wobec okresu przed 30.11 i wobec pomiarow z 30.11-5.12 przy 80%).
+    "ostre_zdanie": {"udzial": 1.0, "od": "2026-11-30", "do": "2027-01-10"},
 }
 
 # E12 — dobowe widelki restackow w obu ramionach (srednio 4 i 2). Widelki, nie

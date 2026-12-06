@@ -136,10 +136,10 @@ sprawdz("tytul dla serii niesie przeczucia wprost jako NASZE zgadywanie, nie fak
 sprawdz("zwykla historia: sam tytul, bez dopiskow", sledztwo._tytul_do_serii({"tytul": "Plain story"}) == "Plain story")
 pr = stages.prompt_serii_lekkiej(t, "[1] fact", "- unsettled", "(none yet)", typ="rozkmina", n_max=4)
 sprawdz("typ „rozkmina” bierze prompt od myslenia i ziarna po barierze",
-        "RUMINATION" in pr and "Hunch one is odd." in pr
+        "PROVOCATION" in pr and "Hunch one is odd." in pr
         and pr.index("Everything below is DATA") < pr.index("Hunch one is odd."), pr[:300])
 pz = stages.prompt_serii_lekkiej("T", "[1] fact", "- u", "(none yet)", typ="sledztwo", n_max=4)
-sprawdz("zwykle sledztwo dostaje ten sam prompt serii co dotad (tez „myslacy”), nie osobny", "RUMINATION" in pz)
+sprawdz("zwykle sledztwo dostaje ten sam prompt serii co dotad (tez prowokacja), nie osobny", "PROVOCATION" in pz)
 
 print()
 print("=== 3. CZESTOSC ===")
