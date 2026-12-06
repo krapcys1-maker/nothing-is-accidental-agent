@@ -26,7 +26,10 @@ Spór na rankingach 4 ostatnich śledztw: wybrane wtedy tematy miały spór 0–
 
 ## Reguła z góry
 
-Miara główna: odpowiedzi pod notką (pole `odpowiedzi` po 72 h), ramię „on” wobec „off”. Pomocnicza: wyświetlenia wobec tła
+Miara główna: odpowiedzi CZYTELNIKÓW pod notką po 72 h (kolumna `odp.czyt/n` w `eksperymenty.py`), ramię „on” wobec „off”.
+Poprawka 6.12.2026: licznik Substacka wlicza nasze odpowiedzi; każda notka E26 z „2” miała jedną od czytelnika i jedną
+naszą. `eksperymenty.py` odejmuje teraz nasze udane `odpowiedz` z `gdzie: note/c-<numer>`. Stan 6.12 po tym liczeniu:
+„on” 0,33 odpowiedzi czytelników na notkę (15 notek), „off” 0,25 (4), przed E26 (16–29.11) 0,24 (38). Pomocnicza: wyświetlenia wobec tła
 tygodnia (`eksperymenty.py --rodzaj notka --pole eksperyment:ostre_zdanie`). Ocena 10.01.2027 albo po 60 notkach w „on”.
 - Zostawić 100%: odpowiedzi „on” co najmniej 2× „off” i wyświetlenia nie niższe niż 0,85× „off”.
 - Wycofać: wyświetlenia „on” z górną granicą przedziału poniżej 1 albo zgłoszenia/wyciszenia konta.

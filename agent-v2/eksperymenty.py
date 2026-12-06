@@ -13,7 +13,12 @@ MIARY (po 72 h od pierwszego pomiaru, `statystyki.po_godzinach`):
     ile razy notki grupy bija typowa notke konta z tego samego tygodnia
     (`odejmij_tlo`); STOSUNEK DO ODNIESIENIA LICZYMY NA TYM DRUGIM, bo zasieg
     spadal we wrzesniu o 55% i surowe srednie porownywaly tygodnie, nie zmiany;
-  - zaangazowanie: (polubienia + odpowiedzi + restacki) na 100 wyswietlen;
+  - zaangazowanie: (polubienia + odpowiedzi CZYTELNIKOW + restacki) na 100 wyswietlen;
+  - odpowiedzi czytelnikow na notke i odsetek notek z co najmniej jedna (miara glowna E26).
+    LICZNIK SUBSTACKA WLICZA NASZE ODPOWIEDZI: 6.12.2026 kazda notka E26 z „2" odpowiedziami
+    miala jedna od czytelnika i jedna nasza (`odpowiedz` w dzienniku, `gdzie: note/c-<numer>`).
+    Odejmujemy je (`nasze_odpowiedzi_pod_notkami`), inaczej bot odpisujacy pod kazda notka z
+    rozmowa podwaja sam sobie wynik;
   - odbior: (odwiedziny profilu + 5 x zapisy przypisane) na 100 wyswietlen,
     liczony lacznie dla grupy — ta sama miara co `statystyki.wynik_odbioru`.
 Przedzial: bootstrap 95% (2000 losowan, stale ziarno — ten sam wynik za
@@ -76,13 +81,30 @@ def _grupujacy(pole: str) -> Callable[[dict], str]:
     return lambda e: str(e.get(pole) if e.get(pole) not in (None, "") else "brak")
 
 
+_POD_NOTKA = re.compile(r"note/c-(\d+)")
+
+
+def nasze_odpowiedzi_pod_notkami(dziennik: list[dict]) -> collections.Counter:
+    """{numer notki: ile NASZYCH udanych odpowiedzi stoi pod nia} — z pola `gdzie` wpisu `odpowiedz`."""
+    out: collections.Counter = collections.Counter()
+    for e in dziennik:
+        if not (isinstance(e, dict) and e.get("rodzaj") == "odpowiedz" and e.get("udane")):
+            continue
+        m = _POD_NOTKA.search(str(e.get("gdzie") or ""))
+        if m:
+            out[m.group(1)] += 1
+    return out
+
+
 def wiersze(dziennik: list[dict], pomiary: dict, zapisy: dict[str, int],
             od: str = "", do: str = "", rodzaj: str = "notka") -> list[dict[str, Any]]:
     """Notki (albo restacki) z pomiarem po 72 h: wpis dziennika + liczby odbioru.
 
     RESTACK Z NOTKA JEST NOTKA na naszym profilu, wiec pomiar ma ten sam i pod
     tym samym numerem, co wpis `restack` w dzienniku (35 z 35 od 1.09.2026).
+    Odpowiedzi to odpowiedzi CZYTELNIKOW: licznik Substacka minus nasze (`nasze_odpowiedzi_pod_notkami`).
     """
+    nasze = nasze_odpowiedzi_pod_notkami(dziennik)
     out = []
     for e in dziennik:
         if not (isinstance(e, dict) and e.get("rodzaj") == rodzaj and e.get("udane")
@@ -100,10 +122,14 @@ def wiersze(dziennik: list[dict], pomiary: dict, zapisy: dict[str, int],
         inter = s.get("interakcje") or {}
         odw = int(s.get("odwiedziny_profilu") if s.get("odwiedziny_profilu") is not None
                   else inter.get("Profile visit", 0))
-        zaang = sum(int(inter.get(k, 0) or 0) for k in ("Like", "Reply", "Restack"))
+        odp = int(inter.get("Reply", 0) or 0) if inter else int(s.get("odpowiedzi") or 0)
+        odp_nasze = min(odp, nasze.get(str(e["id"]), 0))
+        odp_czyt = odp - odp_nasze
+        zaang = int(inter.get("Like", 0) or 0) + odp_czyt + int(inter.get("Restack", 0) or 0)
         if not inter:
             zaang = int(s.get("polubienia") or 0)
         out.append({"wpis": e, "w": w, "lw": math.log(w), "zaang": zaang, "dzien": dzien,
+                    "odp_czyt": odp_czyt, "odp_nasze": odp_nasze,
                     "odbior": odw + WAGA_ZAPISU * int(zapisy.get(str(e["id"]), 0))})
     return out
 
@@ -209,7 +235,9 @@ def porownaj(dane: list[dict], grupa: Callable[[dict], str],
         g: dict[str, Any] = {"n": len(r), "wysw_geom": round(_geo(r), 1),
                              "wzgl_tla": round(math.exp(sum(x["lr"] for x in r) / len(r)), 2),
                              "zaang_na_100": round(_na_100(r, "zaang"), 1),
-                             "odbior_na_100": round(_na_100(r, "odbior"), 2)}
+                             "odbior_na_100": round(_na_100(r, "odbior"), 2),
+                             "odp_czyt_na_notke": round(sum(x.get("odp_czyt", 0) for x in r) / len(r), 2),
+                             "z_odp_czyt_proc": round(100.0 * sum(1 for x in r if x.get("odp_czyt")) / len(r))}
         if nazwa != odniesienie:
             g["stosunek"] = round(_stosunek(r, ref), 3)
             przedzial = _bootstrap(r, ref, _stosunek)
@@ -595,15 +623,19 @@ def main(argv: list[str] | None = None) -> int:
     print("Pole: %s | %s z pomiarem 72 h: %d | od %s%s | odniesienie: %s"
           % (a.pole, {"restack": "restackow"}.get(a.rodzaj, "notek"), len(dane), a.od,
              (" do " + a.do) if a.do else "", wynik.get("odniesienie")))
-    print("%-16s %4s %9s %9s %9s %10s  %s" % ("grupa", "n", "wysw_geom", "wzgl_tla", "zaang/100",
-                                             "odbior/100", "wzgledem odniesienia (95%)"))
+    print("%-16s %4s %9s %9s %9s %10s %10s %6s  %s" % ("grupa", "n", "wysw_geom", "wzgl_tla", "zaang/100",
+                                                       "odbior/100", "odp.czyt/n", "z_odp%",
+                                                       "wzgledem odniesienia (95%)"))
     for nazwa, g in wynik["grupy"].items():
         wzgl = ""
         if "stosunek" in g:
             pr = g.get("przedzial_95")
             wzgl = "x%.2f [%s] — %s" % (g["stosunek"], ("%.2f-%.2f" % pr) if pr else "?", g["werdykt"])
-        print("%-16s %4d %9.1f %9.2f %9.1f %10.2f  %s" % (nazwa[:16], g["n"], g["wysw_geom"], g["wzgl_tla"],
-                                                         g["zaang_na_100"], g["odbior_na_100"], wzgl))
+        print("%-16s %4d %9.1f %9.2f %9.1f %10.2f %10.2f %5d%%  %s" % (
+            nazwa[:16], g["n"], g["wysw_geom"], g["wzgl_tla"], g["zaang_na_100"], g["odbior_na_100"],
+            g["odp_czyt_na_notke"], g["z_odp_czyt_proc"], wzgl))
+    print("odp.czyt = odpowiedzi czytelnikow: licznik Substacka minus nasze odpowiedzi pod notka "
+          "(odjeto lacznie: %d)" % sum(x.get("odp_nasze", 0) for x in dane))
     return 0
 
 

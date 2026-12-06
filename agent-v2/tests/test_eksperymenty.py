@@ -194,6 +194,29 @@ _w = eksperymenty.wiersze(_dz, _pom, {"a": 1}, od="2026-09-27")
 sprawdz("wiersze: tylko udane notki z okna, z zaangazowaniem i odbiorem (odwiedziny + 5 x zapis)",
         len(_w) == 1 and _w[0]["zaang"] == 3 and _w[0]["odbior"] == 6, _w)
 
+# ODPOWIEDZI CZYTELNIKOW (6.12.2026): licznik Substacka wlicza NASZE odpowiedzi pod notka. Kazda notka E26
+# z „2" miala jedna od czytelnika i jedna nasza. Odejmujemy tylko udane `odpowiedz` z `gdzie: note/c-<numer>`.
+_dz_odp = [{"rodzaj": "notka", "udane": True, "id": 501, "kiedy": "2026-12-01T10:00:00+00:00"},
+           {"rodzaj": "notka", "udane": True, "id": 502, "kiedy": "2026-12-01T11:00:00+00:00"},
+           {"rodzaj": "notka", "udane": True, "id": 503, "kiedy": "2026-12-01T12:00:00+00:00"},
+           {"rodzaj": "odpowiedz", "udane": True, "gdzie": "note/c-501", "nasz_id": 601},
+           {"rodzaj": "odpowiedz", "udane": False, "gdzie": "note/c-502", "nasz_id": 602},
+           {"rodzaj": "odpowiedz", "udane": True, "gdzie": "note/c-999", "nasz_id": 603},
+           {"rodzaj": "odpowiedz", "udane": True, "gdzie": "note/c-503", "nasz_id": 604}]
+_pom_odp = {"501": {"wyswietlenia": 20, "interakcje": {"Like": 1, "Reply": 2}},
+            "502": {"wyswietlenia": 20, "interakcje": {"Like": 1, "Reply": 2}},
+            "503": {"wyswietlenia": 20, "interakcje": {"Like": 1}}}
+_wo = {str(x["wpis"]["id"]): x for x in eksperymenty.wiersze(_dz_odp, _pom_odp, {}, od="2026-11-30")}
+sprawdz("odpowiedzi: nasza udana odpowiedz pod notka odjeta (2 -> 1), zaangazowanie bez niej",
+        _wo["501"]["odp_czyt"] == 1 and _wo["501"]["odp_nasze"] == 1 and _wo["501"]["zaang"] == 2, _wo["501"])
+sprawdz("odpowiedzi: nieudana nasza odpowiedz i odpowiedz pod cudza notka NIE sa odejmowane",
+        _wo["502"]["odp_czyt"] == 2 and _wo["502"]["odp_nasze"] == 0, _wo["502"])
+sprawdz("odpowiedzi: nigdy ponizej zera (nasza odpowiedz, a licznik jeszcze 0)",
+        _wo["503"]["odp_czyt"] == 0 and _wo["503"]["odp_nasze"] == 0, _wo["503"])
+_go = eksperymenty.porownaj(list(_wo.values()), lambda e: "on")["grupy"]["on"]
+sprawdz("porownaj: odpowiedzi czytelnikow na notke i odsetek notek z odpowiedzia",
+        _go["odp_czyt_na_notke"] == 1.0 and _go["z_odp_czyt_proc"] == 67, _go)
+
 print()
 print("=== 4. DROGA DO DZIENNIKA ===")
 
