@@ -192,6 +192,9 @@ def format_notki(e: dict[str, Any], rozkminy: set[str]) -> str:
     # Notka z zycia persony (13.11.2026) to osobny format: bez tego wpadalaby do „zwyklej", czyli do ODNIESIENIA.
     if str(e.get("typ") or "") == "ZYCIE":
         return "zycie"
+    # Tygodniowa notka o repo badawczym wlasciciela (11.12.2026, `promocja_repo.py`) — osobny format, nie ODNIESIENIE.
+    if str(e.get("typ") or "") == "REPO":
+        return "repo"
     return "zwykla"
 
 

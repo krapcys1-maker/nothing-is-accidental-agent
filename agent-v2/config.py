@@ -490,6 +490,9 @@ MODEL_FOR = {
     "zaklady_wyciag": DEEPSEEK,
     "zaklady_sprawdzenie": DEEPSEEK,
     "zaklady_notka": DEEPSEEK,
+    # PROMOCJA REPO BADAWCZEGO (11.12.2026, `promocja_repo.py`): jedna notka tygodniowo o repo wlasciciela —
+    # jedno wywolanie Flasha z myslenie (+ najwyzej jedna poprawka); liczby i „we" pilnuje kod.
+    "promocja_repo": DEEPSEEK,
     # TEZA ARTYKULU TYGODNIA z lekkiego sledztwa / rozkminy (27.10.2026, `sledztwo.teza_artykulu`): jedno tanie
     # wywolanie wybiera teze i numery faktow, a kod pilnuje niezaleznych zrodel pod nia.
     "teza_artykulu": DEEPSEEK,
@@ -671,6 +674,7 @@ DEEPSEEK_MYSLENIE: dict[str, dict[str, str]] = {
     "rozkmina_wybor": {"type": "enabled"},
     "zaklady_wyciag": {"type": "enabled"},
     "zaklady_notka": {"type": "enabled"},
+    "promocja_repo": {"type": "enabled"},
     "teza_artykulu": {"type": "enabled"},
     "kategoria_historii": {"type": "disabled"},
     "wielkie_historie": {"type": "disabled"},
@@ -1903,6 +1907,7 @@ MAX_TOKENS = {
     "zaklady_wyciag": 6000,
     "zaklady_sprawdzenie": 8000,
     "zaklady_notka": 4000,
+    "promocja_repo": 5000,
     "teza_artykulu": 6000,
     "kategoria_historii": 3000,
     "wielkie_historie": 4000,

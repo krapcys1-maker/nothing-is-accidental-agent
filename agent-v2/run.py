@@ -2097,6 +2097,24 @@ def dzien(conn, run_id: int, wyslij: bool, poza_oknem: bool = False) -> int:
                 persona.po_publikacji(_z, _wz, run_id)
                 rytm_stanu["notka"] = True
 
+    def repo() -> None:
+        # PROMOCJA REPO BADAWCZEGO (11.12.2026, decyzja wlasciciela; `promocja_repo.py`): jedna notka na tydzien ISO,
+        # od czwartku 16:00 UTC, poza dzienna norma notek. Najpierw TANIE pytanie „czy nalezna" — `rytm` potrafi
+        # odespac 45-90 minut, wiec nie wolno go wolac w tygodniu, w ktorym notka juz wyszla.
+        import promocja_repo
+        from datetime import datetime as _dt, timezone as _tz
+        ok, powod = promocja_repo.nalezna(_dt.now(_tz.utc), promocja_repo.wczytaj_stan())
+        if not ok:
+            print("  nie teraz: %s" % powod, flush=True)
+            return
+        if not zostal_czas("notki"):
+            return
+        if wyslij and not rytm("notka", "notki", rytm_stanu):
+            return
+        _w = promocja_repo.blok(conn, run_id, wyslij)
+        if _w and _w.get("wyslane"):
+            rytm_stanu["notka"] = True
+
     # --- 3. komentarze u innych ----------------------------------------------
     # KANAL NA CALYM BLOKU, NIE NA JEDNYM WYWOLANIU. Znacznik siedzial wczesniej
     # wokol samego `comment_on`, a `wybierz_cele` — ta sama robota, ten sam
@@ -3314,7 +3332,7 @@ def dzien(conn, run_id: int, wyslij: bool, poza_oknem: bool = False) -> int:
               % wolne, flush=True)
         dyskusje(ile=wolne, nadwyzka=True)
 
-    for nazwa, robota in (("odpowiedzi", odpowiedzi), ("notki", notki), ("notka z zycia", zycie),
+    for nazwa, robota in (("odpowiedzi", odpowiedzi), ("notki", notki), ("notka z zycia", zycie), ("promocja repo", repo),
                           ("obserwowanie", obserwuj), ("subskrypcje", subskrybuj),
                           ("dyskusje", dyskusje), ("komentarze", komentarze_z_rachunkiem),
                           ("dyskusje: nadwyzka", nadwyzka_pod_notkami),

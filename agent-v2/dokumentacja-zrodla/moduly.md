@@ -1,7 +1,7 @@
 
 ### `run.py` — rozdzielnik — ścieżka artykułu i ścieżka dnia
 
-4028 wierszy, 48 funkcji na poziomie modułu, 2 klas
+4046 wierszy, 48 funkcji na poziomie modułu, 2 klas
 
 | funkcja | co robi |
 |---|---|
@@ -604,7 +604,7 @@
 
 ### `config.py` — wszystkie liczby i decyzje w jednym miejscu (patrz ZAŁĄCZNIK B)
 
-4522 wierszy, 49 funkcji na poziomie modułu, 0 klas
+4529 wierszy, 49 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -790,7 +790,7 @@
 
 ### `sledztwo.py` — śledztwo — wybór największej historii, rdzeń (sedno) i kąty serii z jednej tabeli KATY, uczciwy hak sprawdzany kodem, poziom tematu (liczba notek), bramka nowości i kolejka notek
 
-3913 wierszy, 161 funkcji na poziomie modułu, 0 klas
+3914 wierszy, 161 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
@@ -1187,6 +1187,38 @@
 | `_dopisz(plik, rekordy)` *(wewn.)* | — |
 | `zapisz()` | Jeden przebieg: rozlicz zapadle przewidywania, a jesli tego tygodnia nie ma jeszcze epoki, zapisz ja. Zwraca sciezke notatki |
 
+### `promocja_repo.py` — promocja repo badawczego wlasciciela — raz w tygodniu (od czwartku 16:00 UTC) jedna notka z wynikiem z opublikowanych pakietow, nowosciami z repo i swieza praca z arXiv; liczby, „we" i brak badania zgodnosci stanu pilnuje kod
+
+468 wierszy, 25 funkcji na poziomie modułu, 0 klas
+
+| funkcja | co robi |
+|---|---|
+| `_wzorce_zakazane()` *(wewn.)* | — |
+| `wczytaj_stan()` | — |
+| `zapisz_stan(stan)` | — |
+| `tydzien(teraz)` | — |
+| `nalezna(teraz, stan)` | Czy w tym przebiegu wolno pisac notke promujaca repo — i dlaczego nie. |
+| `_get(url, **params)` *(wewn.)* | — |
+| `commity_od(ostatni_sha, ile)` | Pierwsze linie commitow od `ostatni_sha` (bez merge'y, automatycznych aktualizacji i badania zgodnosci stanu). |
+| `_liczba(s)` *(wewn.)* | — |
+| `tabela_wynikow(readme)` | Wiersze tabeli „Every published lab program" z README (blok generowany kodem laboratorium). |
+| `pakiet(sciezka, limit)` | Pytanie badawcze i zastrzezenia z README pakietu (tekst, bez badania zgodnosci stanu). |
+| `prace_arxiv(teraz, ile)` | Swieze prace o pamieci agentow/LLM z ostatnich `DNI_ARXIV` dni (tytul, abstrakt, id). |
+| `_pkt(x)` *(wewn.)* | — |
+| `wybierz_wynik(tabela, stan)` | Ktory wynik niesie notke: najpierw program NOWY od ostatniej promocji, potem jeszcze nie promowany. |
+| `karta(wynik, tabela, rodzaj, commity, tekst_pakietu)` | Fakty, z ktorych wolno pisac. Liczby w punktach procentowych sa tu policzone KODEM. |
+| `_formy(x)` *(wewn.)* | Liczba i jej zaokraglenia (12.4 -> 12.4, 12; 0.250 -> 0.25, 0.250). |
+| `liczby_spoza(notka, zrodla)` | Liczby z notki, ktorych nie ma (w zadnej formie) w zrodlach. Pojedyncze cyfry 0-9 i lata wolno. |
+| `sprawdz_notke(tekst, zrodla)` | Co jest nie tak z notka (pusta lista = mozna wystawic). Zrodla = karta + praca z arXiv. |
+| `oczysc(tekst)` | — |
+| `napisz(karta_txt, prace)` | Jedno wywolanie modelu (+ jedna poprawka, gdy kod znajdzie bledy). Zwraca {tekst, praca, bledy, model}. |
+| `z_linkiem(tekst)` | — |
+| `metryki()` | — |
+| `przygotuj(teraz, stan)` | Dane i karta na ten tydzien (bez modelu). None, gdy nie ma czego promowac. |
+| `po_publikacji(stan, dane, notka, wynik_publikacji, teraz)` | Stan po POTWIERDZONEJ publikacji: tydzien zamkniety, co promowane, co widziane. |
+| `blok(conn, run_id, wyslij)` | Wola go `run.py` w kazdym przebiegu dnia. Sam decyduje, czy dzis jest dzien promocji. |
+| `main()` | — |
+
 ### `zaklady.py` — księga zakładów — publiczne zgadywania z notek serii liczone i rozliczane: wyciąg po publikacji, sprawdzenie wyszukiwarką (rozstrzygnięcie tylko z adresem z wyszukiwania), notka rozliczająca w kolejce serii, trafienia z przedziałem Wilsona i wynik Briera
 
 689 wierszy, 32 funkcji na poziomie modułu, 0 klas
@@ -1228,11 +1260,12 @@
 
 ### `eksperymenty.py` — pomiar zmian — odbiór notek w grupach względem tła tygodnia, 95% przedział i werdykt (lepiej / gorzej / brak dowodu / za mało danych)
 
-611 wierszy, 25 funkcji na poziomie modułu, 0 klas
+643 wierszy, 26 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|
 | `_grupujacy(pole)` *(wewn.)* | Funkcja: wpis dziennika -> nazwa grupy. |
+| `nasze_odpowiedzi_pod_notkami(dziennik)` | {numer notki: ile NASZYCH udanych odpowiedzi stoi pod nia} — z pola `gdzie` wpisu `odpowiedz`. |
 | `wiersze(dziennik, pomiary, zapisy, od, do, rodzaj)` | Notki (albo restacki) z pomiarem po 72 h: wpis dziennika + liczby odbioru. |
 | `_dzien(x)` *(wewn.)* | — |
 | `odejmij_tlo(dane, okno, min_sasiadow)` | Kazdej notce: `lr` = log wyswietlen MINUS typowa notka konta z tego tygodnia. |
@@ -1346,7 +1379,7 @@
 
 ### `co_dziala.py` — co działa — statystyki NIE jako produktu: formaty notek, wymiary (kąt, długość, pora, model...), eksperymenty także po seriach, koszt tematu i notki, sprawdzenie faktów, potok, wzrost, zakłady i czujnik; werdykt tylko z przedziałem 95%, grupa poniżej progu to „za mało danych”
 
-860 wierszy, 39 funkcji na poziomie modułu, 0 klas
+863 wierszy, 39 funkcji na poziomie modułu, 0 klas
 
 | funkcja | co robi |
 |---|---|

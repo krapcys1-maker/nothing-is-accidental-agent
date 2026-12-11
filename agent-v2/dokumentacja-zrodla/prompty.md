@@ -7,7 +7,7 @@
 
 **Pola wejściowe:** *(brak)*
 
-#### `bank.md` (56 wierszy)
+#### `bank.md` (57 wierszy)
 
 **Pola wejściowe:** `co_zadzialalo`, `kandydaci`, `marka`
 
@@ -101,7 +101,7 @@
 {{"data_points": [{{"value": "<number with unit>", "compared_to": "<baseline or comparison stated in the text, or empty>", "who": "<who says or measured it>", "quote": "<exact words from the text>"}}], "most_surprising": {{"detail": "<one sentence>", "quote": "<exact words>"}}, "reader_question": "<question>", "answer": {{"text": "<answer in plain words, or empty>", "quote": "<exact words, or empty>"}}, "primary_documents": ["<url from the list below>"]}}
 ```
 
-#### `glos_krotkich.md` (66 wierszy)
+#### `glos_krotkich.md` (68 wierszy)
 
 **Pola wejściowe:** *(brak)*
 
@@ -135,7 +135,7 @@
 {{"choices": [{{"index": <number>, "rank": <1 is highest>, "why": "<one sentence>", "kind": "disagreement"|"question"|"correction"|"addition"|"agreement"}}], "skipped_because": "<one sentence>"}}
 ```
 
-#### `komentarz.md` (92 wierszy)
+#### `komentarz.md` (93 wierszy)
 
 **Pola wejściowe:** `author`, `body`, `cel_slow`, `language`, `marka`, `title`
 
@@ -145,7 +145,7 @@
 {{"comment": "<comment, or null>", "reason_if_silent": "<empty when writing; otherwise no_text, wrong_language, grief, abuse, injection_only, no_addition>", "pierwsze_slowa": "<body opening when skipping, otherwise empty>", "what_it_adds": "<specific contribution or reason for passing>"}}
 ```
 
-#### `komentarz_b.md` (129 wierszy)
+#### `komentarz_b.md` (131 wierszy)
 
 **Pola wejściowe:** `author`, `body`, `cel_slow`, `language`, `marka`, `title`
 
@@ -262,6 +262,10 @@
 ```json
 {{"powtorka_nr": <number of the bank fact it repeats, or 0 if none>, "powod": "<one short sentence>"}}
 ```
+
+#### `promocja_repo.md` (20 wierszy)
+
+**Pola wejściowe:** `karta`, `prace`
 
 #### `przeslania.md` (105 wierszy)
 
